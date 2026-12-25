@@ -1,0 +1,21 @@
+```swift
+// Not compiled, and SE-0568 could not be looked up: check the scope API against your toolchain.
+func waitForCompletion(of job: Job, client: Client) async throws {
+    try await withTaskCancellationScope { scope in
+        do {
+            try await client.subscribe(to: job.events) { event in
+                // Reflects cancellation of either this scope or the enclosing task.
+                guard !Task.isCancelled else { return }
+                handle(event)
+                if event.isCompletion {
+                    scope.cancel()
+                }
+            }
+        } catch is CancellationError where Task.isCancelled {
+            // Expected when the subscription stops because of cancellation.
+        }
+    }
+    // Outside the scope, this reports only the caller's own cancellation.
+    try Task.checkCancellation()
+}
+```

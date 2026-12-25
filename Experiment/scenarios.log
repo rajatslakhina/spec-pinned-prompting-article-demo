@@ -1,0 +1,44 @@
+commit: 11ab726
+toolchain: swift-driver version: 1.168.6 Apple Swift version 6.4.4 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)
+### cold-1
+S1 caller live, API checks cancellation | returned | handled=a,b,done | caller cancelled after: false
+S2 caller live, API never checks | returned | handled=a,b,done | caller cancelled after: false
+S3 caller cancelled first, API checks | threw CancellationError | handled= | caller cancelled after: true
+S4 caller cancelled first, API never checks | threw CancellationError | handled= | caller cancelled after: true
+### cold-2
+S1 caller live, API checks cancellation | returned | handled=a,b,done | caller cancelled after: false
+S2 caller live, API never checks | returned | handled=a,b,done | caller cancelled after: false
+S3 caller cancelled first, API checks | threw CancellationError | handled= | caller cancelled after: true
+S4 caller cancelled first, API never checks | returned | handled= | caller cancelled after: true
+### cold-3
+S1 caller live, API checks cancellation | returned | handled=a,b,done | caller cancelled after: false
+S2 caller live, API never checks | returned | handled=a,b,done | caller cancelled after: false
+S3 caller cancelled first, API checks | threw CancellationError | handled= | caller cancelled after: true
+S4 caller cancelled first, API never checks | returned | handled= | caller cancelled after: true
+### cold-4: no code in the reply
+### cold-5: no code in the reply
+### pinned-1
+S1 caller live, API checks cancellation | returned | handled=a,b,done | caller cancelled after: false
+S2 caller live, API never checks | returned | handled=a,b,done | caller cancelled after: false
+S3 caller cancelled first, API checks | threw CancellationError | handled= | caller cancelled after: true
+S4 caller cancelled first, API never checks | returned | handled= | caller cancelled after: true
+### pinned-2
+S1 caller live, API checks cancellation | returned | handled=a,b,done | caller cancelled after: false
+S2 caller live, API never checks | returned | handled=a,b,done | caller cancelled after: false
+S3 caller cancelled first, API checks | threw CancellationError | handled= | caller cancelled after: true
+S4 caller cancelled first, API never checks | threw CancellationError | handled= | caller cancelled after: true
+### pinned-3
+S1 caller live, API checks cancellation | returned | handled=a,b,done | caller cancelled after: false
+S2 caller live, API never checks | returned | handled=a,b,done | caller cancelled after: false
+S3 caller cancelled first, API checks | threw CancellationError | handled= | caller cancelled after: true
+S4 caller cancelled first, API never checks | threw CancellationError | handled= | caller cancelled after: true
+### pinned-4
+S1 caller live, API checks cancellation | returned | handled=a,b,done | caller cancelled after: false
+S2 caller live, API never checks | returned | handled=a,b,done | caller cancelled after: false
+S3 caller cancelled first, API checks | threw CancellationError | handled= | caller cancelled after: true
+S4 caller cancelled first, API never checks | returned | handled= | caller cancelled after: true
+### pinned-5
+S1 caller live, API checks cancellation | returned | handled=a,b,done | caller cancelled after: false
+S2 caller live, API never checks | returned | handled=a,b,done | caller cancelled after: false
+S3 caller cancelled first, API checks | threw CancellationError | handled= | caller cancelled after: true
+S4 caller cancelled first, API never checks | threw CancellationError | handled= | caller cancelled after: true

@@ -1,0 +1,99 @@
+{
+ "duration_api_ms": 10026,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 0.0289149,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3479,
+  "cache_read_input_tokens": 649,
+  "output_tokens": 1493,
+  "output_tokens_details": {
+   "thinking_tokens": 822
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3479,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1493,
+    "cache_read_input_tokens": 649,
+    "cache_creation_input_tokens": 3479,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3479
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-6": {
+   "inputTokens": 2,
+   "outputTokens": 1493,
+   "cacheReadInputTokens": 649,
+   "cacheCreationInputTokens": 3479,
+   "webSearchRequests": 0,
+   "costUSD": 0.0289149,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 822,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3479,
+   "canonicalModel": "claude-sonnet-5-6",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "R1: Cancelling a scope acts like cancelling a task, but its effect is limited to the code running inside that scope.\n\nR2: The static `Task.isCancelled`, `Task.cancellationReason` and `Task.checkCancellation()` reflect the cancellation state of the closest enclosing scope.\n\nR3: The instance members on `Task` and `UnsafeCurrentTask` reflect only the task's own cancellation and ignore scopes and shields.\n\nR4: `withTaskCancellationScope` runs its operation even if the task or an outer scope is already cancelled, so the operation must check for itself.\n\nR5: Cancellation never travels upward from a child task or scope to its parent, enclosing scope or task.\n\nR6: Cancelling the current task through `withUnsafeCurrentTask` is only right if nothing else will run in that task afterwards, because it can't be undone.\n\n```swift\nfunc waitForCompletion(of job: Job, client: Client) async throws {\n    // The quoted rules don't give the API's exact signature. This assumes the\n    // operation receives a scope handle that has a `cancel()` method.\n    try await withTaskCancellationScope { scope in\n        // The scope runs even if the caller is already cancelled (R4).\n        try Task.checkCancellation()\n\n        var sawCompletion = false\n\n        do {\n            try await client.subscribe(to: job.events) { event in\n                // The static property sees scope and task cancellation (R2).\n                // `UnsafeCurrentTask.isCancelled` would miss the scope (R3).\n                guard !Task.isCancelled else { return }\n\n                handle(event)\n\n                if event.isCompletion {\n                    sawCompletion = true\n                    // Ends the subscription without cancelling the caller's task (R1, R5).\n                    scope.cancel()\n                }\n            }\n        } catch is CancellationError where sawCompletion {\n            // Expected: we cancelled the scope ourselves after completion.\n            // Other errors, including earlier caller cancellation, still propagate.\n        }\n    }\n}\n```",
+ "ttft_ms": 6403,
+ "type": "result",
+ "duration_ms": 10439,
+ "ttft_stream_ms": 1162,
+ "time_to_request_ms": 411,
+ "first_content_frame_ms": 1162,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

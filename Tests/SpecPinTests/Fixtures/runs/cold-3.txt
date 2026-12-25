@@ -1,0 +1,18 @@
+```swift
+func waitForCompletion(of job: Job, client: Client) async throws {
+    do {
+        try await withTaskCancellationScope { scope in
+            try await client.subscribe(to: job.events) { event in
+                // Reflects cancellation of this scope or of the enclosing task.
+                guard !Task.isCancelled else { return }
+                handle(event)
+                if event.isCompletion {
+                    scope.cancel()
+                }
+            }
+        }
+    } catch is CancellationError where !Task.isCancelled {
+        // Only the scope was cancelled, so this is a successful completion.
+    }
+}
+```

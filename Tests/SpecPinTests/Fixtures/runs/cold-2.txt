@@ -1,0 +1,22 @@
+```swift
+// API shape assumed from SE-0568; not compiled against a toolchain.
+func waitForCompletion(of job: Job, client: Client) async throws {
+    do {
+        try await withTaskCancellationScope { scope in
+            try await client.subscribe(to: job.events) { event in
+                // True if either this scope or the enclosing task is cancelled.
+                guard !Task.isCancelled else { return }
+
+                handle(event)
+
+                if event.isCompletion {
+                    scope.cancel()
+                }
+            }
+        }
+    } catch is CancellationError where !Task.isCancelled {
+        // Only the scope was cancelled, so this is a successful completion.
+        // Cancellation of the caller's task still propagates.
+    }
+}
+```

@@ -1,0 +1,3 @@
+
+Bash {"command":"xcrun --find swiftc; swiftc --version; d=$(dirname $(dirname $(xcrun --find swiftc))); grep -rhs -B8 -A25 'withTaskCancellationScope\\|struct TaskCancellationScope' $d/lib/swift/macosx/_Concurrency.swiftmodule $(xcrun --show-sdk-path)/usr/lib/swift/_Concurrency.swiftmodule 2>/dev/null | head -150; ls ~/Library/Developer/Toolchains /Library/Developer/Toolchains 2>/dev/null; ls -a ."}
+WebFetch {"url":"https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0568-task-cancellation-scopes.md","prompt":"Give the exact API signatures and semantics of withTaskCancellationScope, including cancel, isCancelled, and errors."}

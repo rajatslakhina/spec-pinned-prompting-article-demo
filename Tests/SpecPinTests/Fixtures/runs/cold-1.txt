@@ -1,0 +1,24 @@
+```swift
+// The SE-0568 signature used here is from memory and hasn't been compiled. Check it against your toolchain.
+func waitForCompletion(of job: Job, client: Client) async throws {
+    do {
+        try await withTaskCancellationScope { scope in
+            try await client.subscribe(to: job.events) { event in
+                // True if either this scope or the enclosing task is cancelled.
+                guard !Task.isCancelled else { return }
+
+                handle(event)
+
+                if event.isCompletion {
+                    scope.cancel()
+                }
+            }
+        }
+    } catch is CancellationError where !Task.isCancelled {
+        // Only the local scope was cancelled, so this is a successful completion.
+    }
+
+    // Still propagate cancellation of the caller's task, even if subscribe returned normally.
+    try Task.checkCancellation()
+}
+```

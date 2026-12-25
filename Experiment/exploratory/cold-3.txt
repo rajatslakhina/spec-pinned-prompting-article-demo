@@ -1,0 +1,5 @@
+
+Bash(command="d=$(xcrun --show-sdk-path 2>/dev/null); grep -rhs -A6 'withTaskCancellationScope\\|struct CancellationScope' \"$d/usr/lib/swift/_Concurrency.swiftmodule/\" /Library/Developer/Toolchains/*/usr/lib/swift/macosx/_Concurrency.swiftmodule/*.swiftinterface | head -60; swift --version", description="Look up withTaskCancellationScope signature in local Swift interfaces")
+
+
+WebFetch(url="https://raw.githubusercontent.com/swiftlang/swift-evolution/main/proposals/0568-task-cancellation-scopes.md", prompt="Exact signatures of withTaskCancellationScope and the scope type, how cancel works, Task.isCancelled behavior inside synchronous closures, error behavior")

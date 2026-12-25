@@ -1,0 +1,4 @@
+
+Bash
+{"command":"d=$(xcode-select -p 2>/dev/null); grep -rhs -A4 'withTaskCancellationScope\\|struct TaskCancellationScope\\|CancellationScope' \"$d\" /Library/Developer/Toolchains ~/Library/Developer/Toolchains --include='arm64*-apple-macos*.swiftinterface' | head -80; swift --version","description":"Look up the SE-0568 API in installed Swift toolchains"}
+undefined

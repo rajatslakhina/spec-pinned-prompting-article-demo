@@ -1,0 +1,99 @@
+{
+ "duration_api_ms": 9941,
+ "stop_reason": "end_turn",
+ "total_cost_usd": 0.0289549,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3479,
+  "cache_read_input_tokens": 649,
+  "output_tokens": 1497,
+  "output_tokens_details": {
+   "thinking_tokens": 847
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3479,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1497,
+    "cache_read_input_tokens": 649,
+    "cache_creation_input_tokens": 3479,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3479
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-sonnet-5-6": {
+   "inputTokens": 2,
+   "outputTokens": 1497,
+   "cacheReadInputTokens": 649,
+   "cacheCreationInputTokens": 3479,
+   "webSearchRequests": 0,
+   "costUSD": 0.0289549,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 847,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3479,
+   "canonicalModel": "claude-sonnet-5-6",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 1,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "R1: Cancelling a scope behaves like cancelling a task, but its effect is limited to the code running inside that scope.\n\nR2: The static `Task.isCancelled`, `Task.cancellationReason` and `Task.checkCancellation()` reflect the cancellation state of the closest enclosing scope.\n\nR3: The instance members on `Task` and `UnsafeCurrentTask` reflect only the task's own cancellation and ignore scopes and shields.\n\nR4: `withTaskCancellationScope` runs its operation even if the task or an outer scope is already cancelled, so the operation must check for itself.\n\nR5: Cancellation never travels upward, whether from a child task to its parent or from a scope to its enclosing scope or task.\n\nR6: Using `withUnsafeCurrentTask { $0?.cancel() }` is correct only if nothing else runs in the task afterward, because task cancellation is permanent.\n\n```swift\nfunc waitForCompletion(of job: Job, client: Client) async throws {\n    // The rules don't give the exact signature. This assumes the operation\n    // receives a scope handle with a `cancel()` method.\n    try await withTaskCancellationScope { scope in\n        // The scope runs even if the caller is already cancelled.\n        try Task.checkCancellation()\n\n        do {\n            try await client.subscribe(to: job.events) { event in\n                // Static property, so it sees both scope and caller cancellation.\n                guard !Task.isCancelled else { return }\n\n                handle(event)\n\n                if event.isCompletion {\n                    scope.cancel()\n                }\n            }\n        } catch is CancellationError where Task.isCancelled {\n            // Expected when the subscription stops due to cancellation.\n            // Caller cancellation is rechecked outside the scope.\n        }\n    }\n\n    // Outside the scope, our own scope.cancel() is no longer visible,\n    // so this throws only if the caller's context was cancelled.\n    try Task.checkCancellation()\n}\n```",
+ "ttft_ms": 7202,
+ "type": "result",
+ "duration_ms": 10654,
+ "ttft_stream_ms": 1464,
+ "time_to_request_ms": 714,
+ "first_content_frame_ms": 1464,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

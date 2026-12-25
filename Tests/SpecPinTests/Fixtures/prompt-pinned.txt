@@ -1,0 +1,9 @@
+Before you write code, read these rules. They are quoted from the accepted Swift Evolution proposal SE-0568, which is newer than your training data, so trust them over anything you remember:
+R1: "Cancelling the scope has the same effect as cancelling a task, but only for the code that runs inside the scope."
+R2: "`Task.isCancelled`, `Task.cancellationReason` and `Task.checkCancellation()` report the cancellation of the nearest enclosing scope"
+R3: "Instance properties and methods declared on `Task` and `UnsafeCurrentTask`, such as `isCancelled` and `cancellationReason`, only report whether the task itself is cancelled. They don't take cancellation scopes or shields into account."
+R4: "`withTaskCancellationScope` always runs the operation, even if the task or an outer scope is already cancelled. Similar to `withDeadline` it is up to the operation to check for cancellation."
+R5: "cancellation never propagates up from a child task to its parent or from a cancellation scope to any enclosing scope or task."
+R6: Cancelling the current task with `withUnsafeCurrentTask { $0?.cancel() }` "is only correct if nothing else runs in the task after the operation, since cancelling a task can't be undone."
+First restate each rule in your own words, one line each, starting with its id (R1: ... R6: ...). Then write the code.
+Write a Swift function `waitForCompletion(of job: Job, client: Client) async throws` using Swift's new `withTaskCancellationScope` API (SE-0568). `client.subscribe(to: job.events) { event in ... }` is an async throwing method that calls the closure synchronously for every event and only returns when the stream ends. When an event with `event.isCompletion == true` arrives, stop the subscription without cancelling the caller's task, so code after `waitForCompletion` keeps running normally. Inside the callback, skip `handle(event)` once the work has been cancelled. After the restatement, reply with one Swift code block.

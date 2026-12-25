@@ -1,0 +1,42 @@
+R1: Cancelling a scope acts like cancelling a task, but its effect is limited to the code running inside that scope.
+
+R2: The static `Task.isCancelled`, `Task.cancellationReason` and `Task.checkCancellation()` reflect the closest surrounding scope's cancellation.
+
+R3: The instance members on `Task` and `UnsafeCurrentTask` reflect only the task's own cancellation, ignoring scopes and shields.
+
+R4: `withTaskCancellationScope` runs its operation even if something outside is already cancelled, so the operation must check for itself.
+
+R5: Cancellation never travels upward from a child task or scope to its parent, enclosing scope or task.
+
+R6: Cancelling the current task through `withUnsafeCurrentTask` is irreversible, so it's only right when nothing else will run in that task afterward.
+
+```swift
+func waitForCompletion(of job: Job, client: Client) async throws {
+    // The rules don't give the exact signature of withTaskCancellationScope.
+    // This assumes it passes the operation a handle that has a cancel() method.
+    try await withTaskCancellationScope { scope in
+        var completed = false
+
+        do {
+            // R4: the operation runs even if the caller is already cancelled.
+            try Task.checkCancellation()
+
+            try await client.subscribe(to: job.events) { event in
+                // R2: the static property sees the scope's cancellation.
+                // An UnsafeCurrentTask's isCancelled would not (R3).
+                guard !Task.isCancelled else { return }
+
+                handle(event)
+
+                if event.isCompletion {
+                    completed = true
+                    scope.cancel() // Stops this scope only, not the caller (R1, R5).
+                }
+            }
+        } catch is CancellationError where completed {
+            // Expected: we stopped the subscription after completion.
+            // Other errors, and cancellation before completion, still propagate.
+        }
+    }
+}
+```

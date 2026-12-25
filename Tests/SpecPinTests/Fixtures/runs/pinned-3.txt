@@ -1,0 +1,43 @@
+R1: Cancelling a scope acts like cancelling a task, but its effect is limited to the code running inside that scope.
+
+R2: The static `Task.isCancelled`, `Task.cancellationReason` and `Task.checkCancellation()` reflect the cancellation state of the closest enclosing scope.
+
+R3: The instance members on `Task` and `UnsafeCurrentTask` reflect only the task's own cancellation and ignore scopes and shields.
+
+R4: `withTaskCancellationScope` runs its operation even if the task or an outer scope is already cancelled, so the operation must check for itself.
+
+R5: Cancellation never travels upward from a child task or scope to its parent, enclosing scope or task.
+
+R6: Cancelling the current task through `withUnsafeCurrentTask` is only right if nothing else will run in that task afterwards, because it can't be undone.
+
+```swift
+func waitForCompletion(of job: Job, client: Client) async throws {
+    // The quoted rules don't give the API's exact signature. This assumes the
+    // operation receives a scope handle that has a `cancel()` method.
+    try await withTaskCancellationScope { scope in
+        // The scope runs even if the caller is already cancelled (R4).
+        try Task.checkCancellation()
+
+        var sawCompletion = false
+
+        do {
+            try await client.subscribe(to: job.events) { event in
+                // The static property sees scope and task cancellation (R2).
+                // `UnsafeCurrentTask.isCancelled` would miss the scope (R3).
+                guard !Task.isCancelled else { return }
+
+                handle(event)
+
+                if event.isCompletion {
+                    sawCompletion = true
+                    // Ends the subscription without cancelling the caller's task (R1, R5).
+                    scope.cancel()
+                }
+            }
+        } catch is CancellationError where sawCompletion {
+            // Expected: we cancelled the scope ourselves after completion.
+            // Other errors, including earlier caller cancellation, still propagate.
+        }
+    }
+}
+```

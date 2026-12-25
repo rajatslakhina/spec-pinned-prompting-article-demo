@@ -1,0 +1,47 @@
+R1: Cancelling a scope acts like cancelling a task, but its effect is limited to the code running inside that scope.
+
+R2: The static `Task.isCancelled`, `Task.cancellationReason` and `Task.checkCancellation()` reflect the cancellation state of the closest enclosing scope.
+
+R3: The instance members on `Task` and `UnsafeCurrentTask` reflect only the task's own cancellation and ignore scopes and shields.
+
+R4: `withTaskCancellationScope` runs its operation even if something outside is already cancelled, so the operation must check for itself.
+
+R5: Cancellation never travels upward, whether from a child task to its parent or from a scope to an enclosing scope or task.
+
+R6: Cancelling the current task through `withUnsafeCurrentTask` is safe only if nothing else will run in that task afterwards, because it can't be undone.
+
+```swift
+// Assumes the operation receives a scope handle with `cancel()` (the quoted rules
+// don't give the signature), that `subscribe` takes a non-@Sendable closure,
+// and that `handle(_:)` is your existing function. Not compiled.
+func waitForCompletion(of job: Job, client: Client) async throws {
+    var completed = false
+
+    try await withTaskCancellationScope { scope in
+        // The scope runs this even if the caller is already cancelled.
+        try Task.checkCancellation()
+
+        do {
+            try await client.subscribe(to: job.events) { event in
+                // Static check: sees both scope and caller cancellation.
+                guard !Task.isCancelled else { return }
+
+                handle(event)
+
+                if event.isCompletion {
+                    completed = true
+                    scope.cancel() // Cancels only this scope, not the caller's task.
+                }
+            }
+        } catch is CancellationError where completed {
+            // Expected: we stopped the subscription ourselves.
+        }
+    }
+
+    // If the stream ended without completion because the caller was cancelled,
+    // don't report success.
+    if !completed {
+        try Task.checkCancellation()
+    }
+}
+```
