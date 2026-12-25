@@ -51,7 +51,7 @@ A trial batch of six (three cold, three pinned) with the same task, card text an
 
 No arm had the passages without the restatement, so its effect on the code is unmeasured.
 
-Logs: [`Experiment/scenarios.log`](Experiment/scenarios.log), [`Experiment/typecheck.log`](Experiment/typecheck.log). `ExperimentLogTests` pins the recorded batch's typecheck results, the S1 to S4 outcomes of both batches, and the cost figures against them and the run JSON; `RestatementCheckTests` and `TrapScannerTests` pin the restatement and scanner rows.
+Logs: [`Experiment/scenarios.log`](Experiment/scenarios.log), [`Experiment/typecheck.log`](Experiment/typecheck.log). `ExperimentLogTests` pins both batches' typecheck results and S1 to S4 outcomes, that every saved reply matches its JSON, and the cost figures against them and the run JSON; `RestatementCheckTests` and `TrapScannerTests` pin the restatement and scanner rows.
 
 ## How to run it
 

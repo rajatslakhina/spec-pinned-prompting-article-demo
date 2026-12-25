@@ -92,6 +92,21 @@ import Testing
         #expect(((total + trial) * 100).rounded() == 36)   // $0.36
     }
 
+    @Test func trialBatchTypecheckResults() throws {
+        let lines = try text("Experiment/exploratory/typecheck.log").components(separatedBy: "\n")
+        let typechecks = lines.filter { $0.hasSuffix(": typechecks") }.map { String($0.prefix { $0 != ":" }) }
+        #expect(typechecks == ["cold-2", "pinned-1", "pinned-2", "pinned-3"])
+        #expect(lines.filter { $0.hasSuffix(": no code") }.map { String($0.prefix { $0 != ":" }) } == ["cold-1", "cold-3"])
+        #expect(!lines.contains { $0.contains("FAILS") })
+    }
+
+    @Test func trialRepliesMatchTheirJSON() throws {
+        for name in ["cold-1", "cold-2", "cold-3", "pinned-1", "pinned-2", "pinned-3"] {
+            let saved = try text("Experiment/exploratory/\(name).txt")
+            #expect(try reply(name, in: "Experiment/exploratory").result == saved, "\(name)")
+        }
+    }
+
     @Test func fixtureRepliesMatchTheirJSON() throws {
         for name in Fixture.coldRuns + Fixture.pinnedRuns {
             #expect(try reply(name).result == (try Fixture.run(name)), "\(name)")
