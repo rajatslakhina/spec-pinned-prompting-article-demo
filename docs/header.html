@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1400px;height:700px;background:#0f172a;font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif;color:#e2e8f0;padding:56px 64px;position:relative;overflow:hidden}
+.kicker{font:600 22px/1 "SF Mono",Menlo,monospace;color:#38bdf8;letter-spacing:.04em}
+h1{font-size:54px;line-height:1.12;font-weight:750;margin-top:18px;color:#f8fafc;max-width:1180px}
+h1 em{font-style:normal;color:#f87171}
+.row{display:flex;gap:40px;margin-top:52px;align-items:stretch}
+.card{background:#1e293b;border:2px solid #334155;border-radius:20px;padding:22px 26px;width:440px}
+.card h2{font:600 18px/1 "SF Mono",Menlo,monospace;color:#94a3b8;margin-bottom:14px}
+.rule{font:600 20px/1.6 "SF Mono",Menlo,monospace;color:#cbd5e1}
+.rule b{color:#38bdf8}
+.arrow{font-size:46px;color:#64748b;align-self:center}
+.replies{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;flex:1;align-content:center}
+.r{background:#1e293b;border-radius:18px;padding:18px 14px;border:2px solid #334155;text-align:center}
+.r .n{font:600 20px/1 "SF Mono",Menlo,monospace;color:#e2e8f0}
+.r .s{font-size:17px;color:#94a3b8;margin-top:12px}
+.r .t{font-size:19px;font-weight:700;margin-top:12px}
+.ok{border-color:#22c55e}.ok .t{color:#4ade80}
+.bad{border-color:#ef4444}.bad .t{color:#f87171}
+.foot{position:absolute;left:64px;bottom:44px;font-size:21px;color:#94a3b8}
+</style></head><body>
+<div class="kicker">SWIFT · SE-0568 · CLAUDE</div>
+<h1>Restated the rules: 5 of 5. <em>Returned success to a cancelled caller: 2 of 5.</em></h1>
+<div class="row">
+  <div class="card"><h2>Rule card (quoted passages)</h2>
+    <div class="rule"><b>R1</b> scope-only cancel</div>
+    <div class="rule"><b>R2</b> static reads see scope</div>
+    <div class="rule"><b>R3</b> instance reads ignore scopes</div>
+    <div class="rule"><b>R4</b> operation must check</div>
+    <div class="rule"><b>R5</b> never propagates up</div>
+    <div class="rule"><b>R6</b> whole-task cancel</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="replies">
+    <div class="r bad"><div class="n">pinned-1</div><div class="s">6 of 6 restated</div><div class="t">S4 ✗</div></div>
+    <div class="r ok"><div class="n">pinned-2</div><div class="s">6 of 6 restated</div><div class="t">S4 ✓</div></div>
+    <div class="r ok"><div class="n">pinned-3</div><div class="s">6 of 6 restated</div><div class="t">S4 ✓</div></div>
+    <div class="r bad"><div class="n">pinned-4</div><div class="s">6 of 6 restated</div><div class="t">S4 ✗</div></div>
+    <div class="r ok"><div class="n">pinned-5</div><div class="s">6 of 6 restated</div><div class="t">S4 ✓</div></div>
+  </div>
+</div>
+<div class="foot">Five pinned claude-sonnet-5-6 replies. S4: the caller is cancelled before the call and the event API never checks; ✗ = returned success.</div>
+</body></html>

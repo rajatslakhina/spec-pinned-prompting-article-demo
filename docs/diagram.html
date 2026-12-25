@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1400px;height:700px;background:#f8fafc;font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;color:#0f172a;padding:48px 56px}
+h1{font-size:34px;font-weight:750}
+.sub{font-size:20px;color:#475569;margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:40px}
+.step{background:#fff;border:2px solid #cbd5e1;border-radius:20px;padding:24px 22px;min-height:420px;position:relative}
+.num{font:700 18px/1 "SF Mono",Menlo,monospace;color:#0284c7}
+.step h2{font-size:25px;line-height:1.2;margin-top:12px}
+.step p{font-size:18px;line-height:1.45;color:#334155;margin-top:12px}
+.code{font:600 16px/1.4 "SF Mono",Menlo,monospace;color:#0369a1;margin-top:12px}
+.result{position:absolute;left:22px;right:22px;bottom:22px;border-radius:14px;padding:14px 16px;font-size:19px;font-weight:650;line-height:1.35}
+.good{background:#dcfce7;color:#166534}
+.warn{background:#fee2e2;color:#991b1b}
+.neutral{background:#e0f2fe;color:#075985}
+.foot{font-size:16px;color:#64748b;margin-top:26px}
+</style></head><body>
+<h1>Prompting on a language feature the compiler can't check yet</h1>
+<div class="sub">SE-0568 task cancellation scopes · 10 claude-sonnet-5-6 replies: 5 cold, 5 pinned</div>
+<div class="steps">
+  <div class="step"><div class="num">1</div><h2>Quote the rules, with ids</h2>
+    <p>Six passages copied from the accepted proposal, R1 to R6, placed before the task.</p>
+    <div class="code">SpecCard.se0568<br>PromptAssembler</div></div>
+  <div class="step"><div class="num">2</div><h2>Make it restate them before code</h2>
+    <p>One line per rule, by id. The check flags a missing rule or a dropped key term.</p>
+    <div class="code">RestatementCheck</div>
+    <div class="result good">5 of 5 pinned replies restated all six rules</div></div>
+  <div class="step"><div class="num">3</div><h2>Run a scenario test</h2>
+    <p>S4: the caller is cancelled before the call; the event API never checks. All skip the events. What does the caller get back?</p>
+    <div class="code">Experiment/emulator</div>
+    <div class="result warn">Returned success to a cancelled caller: 2 of 5 pinned, 2 of 3 cold</div></div>
+  <div class="step"><div class="num">4</div><h2>Carry the rules forward</h2>
+    <p>Paste the card into REVIEW.md (untested here). Scan for the known trap.</p>
+    <div class="code">reviewEntry()<br>TrapScanner</div>
+    <div class="result neutral">Trap scan: 0 errors in the 8 replies with code</div></div>
+</div>
+<div class="foot">Claude Code print mode, no tools. The emulator runs the operation in an unstructured task wired to act like a cancelled child task: a stand-in, not the real runtime.</div>
+</body></html>
