@@ -1,6 +1,6 @@
 # SpecPin: prompting an AI pair on a Swift feature newer than the compiler
 
-SE-0568, Task cancellation scopes (by Konrad Malawski and Franz Busch), was accepted on 15 December 2026. On Xcode 27.3 (Swift 6.4.4) a call fails with "error: cannot find 'withTaskCancellationScope' in scope" ([log](Experiment/toolchain.log)). This repo is the experiment and the small library behind my article on prompting Claude for a Swift feature the compiler can't check yet, and on testing what it writes.
+SE-0568, Task cancellation scopes (by Konrad Malawski and Franz Busch), was accepted on 15 December 2026. On Xcode 27.3 (Swift 6.4.4) a call fails with "error: cannot find 'withTaskCancellationScope' in scope" ([log](Experiment/toolchain.log)). This repo is the experiment and the small library behind my article on prompting Claude for a Swift feature the compiler can't check yet, and on testing what it writes: [Swift SE-0568: Claude Restated All Six Rules. Two Replies Still Told a Cancelled Caller 'Success'](https://medium.com/@er.rajatlakhina/swift-se-0568-claude-restated-all-six-rules-two-replies-still-told-a-cancelled-caller-success-9364ee8fdae9) on Medium.
 
 ![The demo's Runs screen on an iPhone 17 Pro Simulator: each recorded pinned reply shows "Restated 6 of 6 rules", its trap-scan result, and its scenario-S4 outcome; pinned-1 and pinned-4 are red ("returned success, handled nothing").](Demo/Screenshots/runs-pinned.png)
 
